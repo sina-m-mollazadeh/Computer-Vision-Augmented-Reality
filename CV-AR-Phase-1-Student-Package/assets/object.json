@@ -1,0 +1,74 @@
+{
+  "marker": {
+    "dictionary": "DICT_4X4_50",
+    "id": 23,
+    "side_mm": 60
+  },
+  "die": {
+    "side_mm": 40,
+    "faces": {
+      "+Z": 1,
+      "+Y": 2,
+      "+X": 3,
+      "-X": 4,
+      "-Y": 5,
+      "-Z": 6
+    },
+    "face_textures": {
+      "+Z": {
+        "file": "textures/die_pos_z_1.jpg",
+        "rotate_ccw_quarters": 0,
+        "rgb_scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "+Y": {
+        "file": "textures/die_pos_y_2.jpg",
+        "rotate_ccw_quarters": 0,
+        "rgb_scale": [
+          0.413,
+          0.32,
+          0.335
+        ]
+      },
+      "+X": {
+        "file": "textures/die_pos_x_3.jpg",
+        "rotate_ccw_quarters": 0,
+        "rgb_scale": [
+          0.413,
+          0.32,
+          0.335
+        ]
+      },
+      "-X": {
+        "file": "textures/die_neg_x_4.jpg",
+        "rotate_ccw_quarters": 0,
+        "rgb_scale": [
+          0.535,
+          0.46,
+          0.48
+        ]
+      },
+      "-Y": {
+        "file": "textures/die_neg_y_5.jpg",
+        "rotate_ccw_quarters": 0,
+        "rgb_scale": [
+          0.47,
+          0.38,
+          0.4
+        ]
+      },
+      "-Z": {
+        "file": "textures/die_neg_z_6.jpg",
+        "rotate_ccw_quarters": 0,
+        "rgb_scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    }
+  }
+}

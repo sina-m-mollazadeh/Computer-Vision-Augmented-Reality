@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CV-AR · Marker-Based Die Placement</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17212b;
+      --muted: #647181;
+      --line: #d7dfe7;
+      --panel: #ffffff;
+      --paper: #f3f6f9;
+      --navy: #14324f;
+      --blue: #2874a6;
+      --good: #176f50;
+      --warn: #a64b17;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    header {
+      background: linear-gradient(110deg, #102d49, #1d5b7c);
+      color: white; padding: 27px max(24px, calc((100vw - 1280px) / 2));
+    }
+    header .eyebrow { margin: 0 0 6px; color: #b9d9eb; text-transform: uppercase; letter-spacing: .12em; font-size: .73rem; font-weight: 700; }
+    h1 { margin: 0; font-size: clamp(1.45rem, 3vw, 2.15rem); letter-spacing: -.025em; }
+    header p { margin: 8px 0 0; color: #deebf2; max-width: 760px; }
+    main { max-width: 1280px; margin: 24px auto 48px; padding: 0 24px; }
+    .toolbar, .upload-card, .player-card, .summary-card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+      box-shadow: 0 3px 14px #18334c0a;
+    }
+    .toolbar { padding: 16px 18px; display: flex; flex-wrap: wrap; align-items: end; gap: 14px; }
+    .toolbar label { display: grid; gap: 6px; color: var(--muted); font-size: .82rem; font-weight: 650; }
+    select, input[type="file"] {
+      color: var(--ink); border: 1px solid #becbd6; border-radius: 7px; background: white;
+      padding: 9px 11px; font: inherit; min-height: 40px;
+    }
+    select { min-width: 185px; }
+    button {
+      border: 0; border-radius: 7px; background: var(--navy); color: white; padding: 10px 15px;
+      min-height: 40px; font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer;
+    }
+    button:hover { background: #20577b; }
+    button.secondary { background: #e8eef3; color: var(--navy); }
+    button.secondary:hover { background: #dae5ed; }
+    .spacer { flex: 1; }
+    .status { color: var(--muted); font-size: .84rem; min-height: 1.25em; }
+    .status.good { color: var(--good); }
+    .status.error { color: #a12c2c; }
+    .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-top: 16px; }
+    .player-card { overflow: hidden; }
+    .player-head { padding: 13px 15px 11px; border-bottom: 1px solid var(--line); display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .player-head h2 { font-size: 1rem; margin: 0; }
+    .tag { color: #4a6378; background: #eef4f8; border-radius: 999px; padding: 4px 8px; font-size: .7rem; font-weight: 700; white-space: nowrap; }
+    video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #101820; }
+    .video-foot { min-height: 36px; padding: 8px 13px; font-size: .78rem; color: var(--muted); }
+    .lower { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr); gap: 16px; margin-top: 16px; align-items: start; }
+    .upload-card, .summary-card { padding: 18px; }
+    h2.section-title { margin: 0 0 6px; font-size: 1.08rem; }
+    .hint { margin: 0 0 15px; color: var(--muted); font-size: .85rem; line-height: 1.5; }
+    .upload-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .file-field { display: grid; gap: 6px; }
+    .file-field label { color: var(--muted); font-size: .8rem; font-weight: 700; }
+    input[type="file"] { width: 100%; padding: 7px 8px; font-size: .82rem; }
+    .upload-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; }
+    .summary-list { display: grid; grid-template-columns: 1fr auto; gap: 9px 14px; margin-top: 14px; font-size: .86rem; }
+    .summary-list span:nth-child(odd) { color: var(--muted); }
+    .summary-list span:nth-child(even) { text-align: right; font-variant-numeric: tabular-nums; font-weight: 650; }
+    .download { color: #155d89; font-weight: 700; }
+    .hidden { display: none !important; }
+    .notice { margin-top: 14px; padding: 10px 12px; border-radius: 7px; background: #edf5f9; color: #38556c; font-size: .8rem; line-height: 1.45; }
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: 1fr; }
+      .lower { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      main { padding: 0 12px; margin-top: 13px; }
+      header { padding: 22px 16px; }
+      .upload-grid { grid-template-columns: 1fr; }
+      .toolbar { align-items: stretch; }
+      .spacer { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="eyebrow">Offline augmented reality · Phase 1</p>
+    <h1>Marker-Based 3D Die Placement</h1>
+    <p>Compare the source and rendered video together, or upload another calibrated marker clip to run the same adaptive pose and rendering pipeline.</p>
+  </header>
+
+  <main>
+    <section class="toolbar" aria-label="Built-in takes">
+      <label for="take-select">Built-in example
+        <select id="take-select">
+          <option value="take_01">Take 01</option>
+          <option value="take_02">Take 02</option>
+        </select>
+      </label>
+      <button id="reload-take" class="secondary" type="button">Load example</button>
+      <div class="spacer"></div>
+      <button id="sync-play" type="button">Play both</button>
+      <span id="builtin-status" class="status" role="status"></span>
+    </section>
+
+    <section class="grid" aria-label="Video comparison">
+      <article class="player-card">
+        <div class="player-head"><h2 id="source-title">Take 01 · input</h2><span class="tag">SOURCE</span></div>
+        <video id="source-video" controls playsinline preload="metadata"></video>
+        <div class="video-foot" id="source-meta">Original input video</div>
+      </article>
+      <article class="player-card">
+        <div class="player-head"><h2 id="result-title">Take 01 · augmented</h2><span class="tag">RENDERED</span></div>
+        <video id="result-video" controls playsinline preload="metadata"></video>
+        <div class="video-foot" id="result-meta">Textured die follows the marker pose</div>
+      </article>
+    </section>
+
+    <section class="lower">
+      <form class="upload-card" id="upload-form">
+        <h2 class="section-title">Process another input</h2>
+        <p class="hint">Choose a video and its camera calibration and object JSON. The marker homography is recomputed for every valid frame.</p>
+        <div class="upload-grid">
+          <div class="file-field">
+            <label for="video-file">Video</label>
+            <input id="video-file" name="video" type="file" accept="video/*,.mp4,.mov,.avi,.mkv" required>
+          </div>
+          <div class="file-field">
+            <label for="calibration-file">calibration.json</label>
+            <input id="calibration-file" name="calibration" type="file" accept="application/json,.json" required>
+          </div>
+          <div class="file-field">
+            <label for="object-file">object.json</label>
+            <input id="object-file" name="object" type="file" accept="application/json,.json" required>
+          </div>
+          <div class="file-field">
+            <label for="texture-files">Optional texture images</label>
+            <input id="texture-files" name="textures" type="file" accept="image/*,.jpg,.jpeg,.png" multiple>
+          </div>
+        </div>
+        <div class="notice">If your object JSON references texture filenames outside the bundled six textures, upload those images too. Uploaded texture filenames should match the names in <code>face_textures</code>.</div>
+        <div class="upload-actions">
+          <button id="process-button" type="submit">Process video</button>
+          <span id="upload-status" class="status" role="status"></span>
+        </div>
+      </form>
+
+      <aside class="summary-card">
+        <h2 class="section-title">Run details</h2>
+        <p class="hint" id="summary-intro">Choose a built-in take or process an uploaded video.</p>
+        <div class="summary-list" id="summary-list"></div>
+        <div id="csv-link-wrap" class="hidden" style="margin-top:14px"><a id="csv-link" class="download" href="#" download>Download projected points CSV</a></div>
+      </aside>
+    </section>
+  </main>
+
+  <script>
+    const takeSelect = document.querySelector('#take-select');
+    const sourceVideo = document.querySelector('#source-video');
+    const resultVideo = document.querySelector('#result-video');
+    const uploadStatus = document.querySelector('#upload-status');
+    const builtinStatus = document.querySelector('#builtin-status');
+    const summaryIntro = document.querySelector('#summary-intro');
+    const summaryList = document.querySelector('#summary-list');
+    const csvLinkWrap = document.querySelector('#csv-link-wrap');
+    let activeInputObjectUrl = null;
+    let syncLock = false;
+
+    function setVideo(video, url) {
+      video.pause();
+      video.src = url;
+      video.load();
+    }
+
+    function setStatus(node, text, kind = '') {
+      node.textContent = text;
+      node.className = `status ${kind}`;
+    }
+
+    function showSummary(title, values, csvUrl = null) {
+      summaryIntro.textContent = title;
+      summaryList.replaceChildren();
+      for (const [label, value] of values) {
+        const key = document.createElement('span');
+        key.textContent = label;
+        const val = document.createElement('span');
+        val.textContent = value;
+        summaryList.append(key, val);
+      }
+      if (csvUrl) {
+        document.querySelector('#csv-link').href = csvUrl;
+        csvLinkWrap.classList.remove('hidden');
+      } else {
+        csvLinkWrap.classList.add('hidden');
+      }
+    }
+
+    function takeLabel(take) { return take === 'take_01' ? 'Take 01' : 'Take 02'; }
+
+    async function loadTake(take) {
+      takeSelect.value = take;
+      const label = takeLabel(take);
+      document.querySelector('#source-title').textContent = `${label} · input`;
+      document.querySelector('#result-title').textContent = `${label} · augmented`;
+      document.querySelector('#source-meta').textContent = 'Original input video';
+      document.querySelector('#result-meta').textContent = 'Textured die follows the marker pose';
+      setVideo(sourceVideo, `/media/${take}/input.mp4`);
+      setVideo(resultVideo, `/media/${take}/augmented.mp4`);
+      if (activeInputObjectUrl) {
+        URL.revokeObjectURL(activeInputObjectUrl);
+        activeInputObjectUrl = null;
+      }
+      try {
+        const response = await fetch(`/api/takes/${take}`);
+        if (!response.ok) throw new Error('Could not read the run summary.');
+        const stats = await response.json();
+        showSummary(`${label} processed output`, [
+          ['Valid poses', `${stats.valid_frames} / ${stats.frame_count}`],
+          ['Coverage', `${stats.valid_coverage_percent.toFixed(1)}%`],
+          ['Mean marker RMS', `${stats.marker_reprojection_rms_px_mean.toFixed(3)} px`],
+          ['Output size', `${stats.width} × ${stats.height}`],
+          ['Frame rate', `${stats.fps} fps`],
+        ], `/media/${take}/points.csv`);
+        setStatus(builtinStatus, 'Ready', 'good');
+      } catch (error) {
+        setStatus(builtinStatus, error.message, 'error');
+      }
+    }
+
+    document.querySelector('#reload-take').addEventListener('click', () => loadTake(takeSelect.value));
+    takeSelect.addEventListener('change', () => loadTake(takeSelect.value));
+    document.querySelector('#sync-play').addEventListener('click', async (event) => {
+      const button = event.currentTarget;
+      if (sourceVideo.paused || resultVideo.paused) {
+        const time = Math.min(sourceVideo.currentTime || 0, resultVideo.currentTime || 0);
+        sourceVideo.currentTime = time;
+        resultVideo.currentTime = time;
+        await Promise.allSettled([sourceVideo.play(), resultVideo.play()]);
+        button.textContent = 'Pause both';
+      } else {
+        sourceVideo.pause();
+        resultVideo.pause();
+        button.textContent = 'Play both';
+      }
+    });
+    for (const [from, to] of [[sourceVideo, resultVideo], [resultVideo, sourceVideo]]) {
+      from.addEventListener('seeked', () => {
+        if (syncLock || Math.abs(from.currentTime - to.currentTime) < 0.12) return;
+        syncLock = true;
+        to.currentTime = from.currentTime;
+        setTimeout(() => { syncLock = false; }, 0);
+      });
+    }
+
+    document.querySelector('#upload-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const button = document.querySelector('#process-button');
+      const formData = new FormData(form);
+      button.disabled = true;
+      setStatus(uploadStatus, 'Uploading and processing… this can take a little while.');
+      try {
+        const response = await fetch('/api/process', { method: 'POST', body: formData });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Processing failed.');
+        if (activeInputObjectUrl) URL.revokeObjectURL(activeInputObjectUrl);
+        activeInputObjectUrl = URL.createObjectURL(formData.get('video'));
+        setVideo(sourceVideo, activeInputObjectUrl);
+        setVideo(resultVideo, result.augmented_url);
+        document.querySelector('#source-title').textContent = 'Uploaded input';
+        document.querySelector('#result-title').textContent = 'Uploaded · augmented';
+        document.querySelector('#source-meta').textContent = formData.get('video').name;
+        document.querySelector('#result-meta').textContent = 'Rendered with the uploaded calibration and object settings';
+        const stats = result.stats;
+        showSummary('Uploaded video processed', [
+          ['Valid poses', `${stats.valid_frames} / ${stats.frame_count}`],
+          ['Coverage', `${stats.valid_coverage_percent.toFixed(1)}%`],
+          ['Mean marker RMS', stats.marker_reprojection_rms_px_mean == null ? 'n/a' : `${stats.marker_reprojection_rms_px_mean.toFixed(3)} px`],
+          ['Output size', `${stats.width} × ${stats.height}`],
+          ['Frame rate', `${stats.fps} fps`],
+        ], result.points_url);
+        takeSelect.value = '';
+        setStatus(uploadStatus, 'Processing complete.', 'good');
+      } catch (error) {
+        setStatus(uploadStatus, error.message, 'error');
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    loadTake('take_01');
+  </script>
+</body>
+</html>

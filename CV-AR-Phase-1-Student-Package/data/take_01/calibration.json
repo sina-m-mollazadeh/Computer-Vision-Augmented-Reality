@@ -1,0 +1,48 @@
+{
+  "K": [
+    [
+      1066.666688742462,
+      0,
+      639.5
+    ],
+    [
+      0,
+      1066.6666396851404,
+      359.5
+    ],
+    [
+      0,
+      0,
+      1
+    ]
+  ],
+  "fx": 1066.666688742462,
+  "fy": 1066.6666396851404,
+  "cx": 639.5,
+  "cy": 359.5,
+  "width": 1280,
+  "height": 720,
+  "distortion_model": "none (USD perspective pinhole)",
+  "distortion_coefficient_order": [
+    "k1",
+    "k2",
+    "p1",
+    "p2",
+    "k3"
+  ],
+  "distortion_coefficients": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "fps": 30.0,
+  "image_axes": "Upper left origin at the center of the first pixel. u right, v down.",
+  "board_axes": "Origin at marker center on print plane. +X right, +Y toward pattern top, +Z up.",
+  "camera_axes": "OpenCV +X right, +Y down, +Z forward. Units meters.",
+  "camera_prim": "/World/Cameras/SideMove",
+  "first_usd_time_code": 0,
+  "last_usd_time_code": 209,
+  "usd_time_codes_per_second": 30.0
+}
